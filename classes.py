@@ -79,7 +79,7 @@ class Sheeta:
             self.type = "live"
             self.video_id = parsed_url.path.split("/")[-1]
 
-        elif re.match(r"^[^/]+/[^/]+(/videos/?|/)?$", parsed_url_text):
+        elif re.match(r"^[^/]+/(?!videos/?$)[^/]+(/videos/?|/)?$", parsed_url_text):
             # multi channel site (with channel name) / videos
             self.type = "channel"
             self.channel_id = parsed_url.path.split("/")[1]
@@ -216,12 +216,12 @@ class SheetaChannel(Sheeta):
         params_original = params
 
         while True:
-            params = params_original + (('page', _page_num), ('per_page', '100'), ('sort', 'display_date'))
+            params = params_original + (('page', _page_num), ('per_page', '100'))
             if self.tag:
                 params = params + (('tag', self.tag),)
 
             try:
-                video_list_request = requests.get(f'{self.site_settings.get("api_base_url")}/fanclub_sites/{self.fcid}/{page_type}_pages', headers=self.base_headers, params=params, timeout=20)
+                video_list_request = requests.get(f'{self.site_settings.get("api_base_url")}{"/v2" if page_type == "video" else ""}/fanclub_sites/{self.fcid}/{page_type}_pages', headers=self.base_headers, params=params, timeout=20)
                 video_list_request.raise_for_status()
                 video_list_json = video_list_request.json()
 
@@ -239,8 +239,6 @@ class SheetaChannel(Sheeta):
                     break
                 else:
                     _page_num += 1
-            except requests.exceptions.RequestException as e:
-                break
             except Exception as e:
                 raise ValueError(f"Failed to get video list: {e}")
 
@@ -257,6 +255,7 @@ class SheetaChannel(Sheeta):
             page_type = "live",
             params = (
                 ('live_type', '1'),
+                ('sort', 'display_date'),
             )
         )
 
@@ -265,5 +264,6 @@ class SheetaChannel(Sheeta):
             page_type = "live",
             params = (
                 ('live_type', '2'),
+                ('sort', 'display_date'),
             )
         )
