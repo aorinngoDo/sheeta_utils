@@ -4,7 +4,24 @@ sheeta サイトからデータを取得するための最低限のユーティ�
 
 minimal utility for getting data from the sheeta site. (for me)
 
-Python 3.10 以上と `requests` が必要. `fake_useragent` があれば User-Agent の生成に使う.
+Python 3.10 以上が必要. `fake-useragent` があれば User-Agent の生成に使う.
+
+## インストール
+
+利用側の `pyproject.toml` に, タグを指定して依存として書く.
+
+```toml
+[project]
+dependencies = ["sheeta-utils @ git+https://github.com/aorinngoDo/sheeta_utils.git@v1.0.0"]
+```
+
+uv なら次のコマンドでも追加できる.
+
+```shell
+uv add "sheeta-utils @ git+https://github.com/aorinngoDo/sheeta_utils.git" --tag v1.0.0
+```
+
+サブモジュールとして直接 import する使い方には対応しない.
 
 ## 使い方
 
@@ -40,11 +57,16 @@ else:
 | `requests.get(..., headers=base_headers)` | `client.request_json("GET", url, ...)` |
 | `except ValueError` | `except SheetaError` |
 
-## テスト
-
-クローン先のディレクトリ名は `sheeta_utils` にする (ディレクトリ自体がパッケージのため).
+## 開発
 
 ```shell
-pip install pytest requests
-pytest
+uv run pytest
 ```
+
+利用側のプロジェクトと同時に編集するときは, 利用側の仮想環境に編集可能な状態で入れると push せずに試せる.
+
+```shell
+uv pip install -e ../sheeta_utils
+```
+
+リリースするときは `pyproject.toml` の `version` を上げ, 同じ番号のタグ (`v1.0.0` など) を push する.
