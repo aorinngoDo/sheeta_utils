@@ -1,0 +1,21 @@
+[project]
+name = "sheeta-utils"
+version = "1.0.0"
+description = "Minimal utility for getting data from sheeta sites"
+readme = "README.md"
+requires-python = ">=3.10"
+license-files = ["LICENSE"]
+dependencies = ["requests"]
+
+[project.optional-dependencies]
+fake-useragent = ["fake-useragent"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
